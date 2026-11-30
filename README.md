@@ -33,8 +33,10 @@ Setup the ROS2 environment. Run Docker scripts on the host, then run the ROS2 sc
 
 4. Build the packages and then source the workspace.
     ```bash
-    bash source.sh
+    source ./source.sh
     bash colcon.sh
+    source ./source.sh
+    ```
 
 Your environment is set up!
 
@@ -44,7 +46,7 @@ For each new terminal, run `bash start_docker.sh` from the host repository root.
 
 ```bash
 # IMPORTANT
-bash source.sh
+source ./source.sh
 ```
 
 Replace the example container path with your actual workspace path. These scripts do not source the environment automatically.
@@ -105,7 +107,7 @@ Run Docker scripts from the repository root on the host. Run the other scripts f
 | `bash teleop_keyboard.sh` | Container | Start keyboard control |
 | `bash start_slam.sh` | Container | Start SLAM mapping |
 
-After rebuilding, run `bash source.sh` again and restart affected nodes. Restart the simulation after changing Xacro or Gazebo plugin settings.
+After rebuilding, run `source ./source.sh` again and restart affected nodes. Restart the simulation after changing Xacro or Gazebo plugin settings.
 
 ### Docker — Host Terminal
 
@@ -143,3 +145,7 @@ Topic and node names may differ with your configuration. Use Ctrl+C to stop cont
 
 
 Run scripts with `bash SCRIPT.sh`; execute permissions and a shebang are not required when Bash is invoked explicitly.
+
+## Experimental wheel + IMU EKF
+
+See [EKF_8D_SETUP.md](EKF_8D_SETUP.md) for setup, limitations, sensor checks and the optional `use_ekf:=true` launch mode. The default retains the original odometry behavior.

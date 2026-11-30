@@ -29,7 +29,7 @@ def generate_launch_description():
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory('rover_description'), 'launch', 'sim.launch.py')),
-        launch_arguments={'world': world}.items()
+        launch_arguments={'world': world, 'use_ekf': LaunchConfiguration('use_ekf')}.items()
     )
 
     slam = IncludeLaunchDescription(
@@ -61,6 +61,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument('use_ekf', default_value='false'),
         DeclareLaunchArgument(
             'world',
             default_value='/workspace/gz_worlds/obstacles.world',

@@ -7,6 +7,7 @@ from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 from launch_ros.actions import Node
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 
 
@@ -29,25 +30,30 @@ def generate_launch_description():
     rsp = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory(package_name),'launch','rover.launch.py'
-                )]), launch_arguments={'use_sim_time': 'true'}.items()
+                )]), launch_arguments={'use_sim_time': 'true', 'use_ekf': LaunchConfiguration('use_ekf')}.items()
     )
 
     # Include the Gazebo launch file, provided by the gazebo_ros package
     gazebo = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py')]),
+                launch_arguments={'world': world}.items(),
              )
 
     # Run the spawner node from the gazebo_ros package. The entity name doesn't really matter if you only have a single robot.
     spawn_entity = Node(package='gazebo_ros', executable='spawn_entity.py',
                         arguments=['-topic', 'robot_description',
-                                   '-entity', 'my_bot'],
+                                   '-entity', 'my_bot', '-z', '0.06'],
                         output='screen')
 
 
 
     # Launch them all!
     return LaunchDescription([
+        DeclareLaunchArgument('use_ekf', default_value='false'),
+        Node(package='rover_localization', executable='ekf_8d', output='screen',
+             parameters=[{'use_sim_time': True}],
+             condition=IfCondition(LaunchConfiguration('use_ekf'))),
         world_arg,
         rsp,
         gazebo,

@@ -32,10 +32,19 @@
             <odometry_frame>odom</odometry_frame>
             <robot_base_frame>base_link</robot_base_frame>
 
-            <publish_odom>true</publish_odom>
-            <publish_odom_tf>true</publish_odom_tf>
-            <publish_wheel_tf>true</publish_wheel_tf>
+            <publish_odom>${xacro.arg('use_ekf').lower() not in ['true', '1']}</publish_odom>
+            <publish_odom_tf>${xacro.arg('use_ekf').lower() not in ['true', '1']}</publish_odom_tf>
+            <publish_wheel_tf>false</publish_wheel_tf>
 
+        </plugin>
+        <!-- Joint feedback supplies signed encoder-like speed for all four wheels.
+             robot_state_publisher is the sole owner of wheel transforms. -->
+        <plugin name="wheel_joint_states" filename="libgazebo_ros_joint_state_publisher.so">
+            <update_rate>50</update_rate>
+            <joint_name>left_front_wheel_joint</joint_name>
+            <joint_name>left_back_wheel_joint</joint_name>
+            <joint_name>right_front_wheel_joint</joint_name>
+            <joint_name>right_back_wheel_joint</joint_name>
         </plugin>
     </gazebo>
 
